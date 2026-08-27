@@ -1,5 +1,5 @@
 import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
+import html2canvas from "html2canvas-pro";
 import { useState } from "react";
 
 
@@ -19,7 +19,7 @@ function App() {
                 id: Date.now(),
                 description: "",
                 quantity: "",
-                rate:0
+                rate: 0
             },
         ],
     });
@@ -103,31 +103,42 @@ function App() {
 
     // Generate PDF
     const generatePDF = async () => {
-        const element = document.getElementById("invoice-preview");
+  try {
+    const element = document.getElementById("invoice-preview");
 
-        if (!element) return;
+    if (!element) {
+      console.error("Invoice preview not found");
+      return;
+    }
 
-        const canvas = await html2canvas(element, {
-            scale: 2,
-            useCORS: true,
-        });
+    const canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+    });
 
-        const imageData = canvas.toDataURL("image/png");
+    const imageData = canvas.toDataURL("image/png");
 
-        const pdf = new jsPDF("p", "mm", "a4");
-        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+    const pdf = new jsPDF("p", "mm", "a4");
 
-        pdf.addImage(
-            imageData,
-            "PNG",
-            0,
-            0,
-            pdfWidth,
-            pdfHeight
-        );
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
 
-        pdf.save(`${invoiceNumber || "invoice"}.pdf`);
-    };
+    pdf.addImage(
+      imageData,
+      "PNG",
+      0,
+      0,
+      pdfWidth,
+      pdfHeight
+    );
+
+    pdf.save(`${invoice.invoiceNumber || "invoice"}.pdf`);
+
+  } catch (error) {
+    console.error("PDF generation failed:", error);
+  }
+};
 
     // Print invoice
     const printInvoice = () => {
@@ -351,23 +362,6 @@ function App() {
                         className="w-full border border-slate-300 rounded-lg px-4 py-3"
                     />
 
-                    {/*Button */}
-                    <div className="flex flex-col sm:flex-row gap-3 mt-8">
-
-                        <button
-                            onClick={generatePDF}
-                            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold transition">
-                            Download PDF
-                        </button>
-
-                        <button
-                            onClick={printInvoice}
-                            className="flex-1 bg-slate-800 hover:bg-slate-900 text-white py-3 rounded-xl font-semibold transition">
-                            Print Invoice
-                        </button>
-
-                    </div>
-
                 </div>
 
                 {/* ======================== PREVIEW ==================== */}
@@ -516,27 +510,46 @@ function App() {
                                 </div>
                             </div>
 
+                    
+
 
 
                             {/*Footer*/}
 
 
- <div className="flex items-center justify-center bg-gray-900 text-white p-6 rounded-xl mt-20">
-      <h1 className="text-4xl font-extrabold tracking-wide">
-        Biz<span className="text-blue-500">Grow</span>
-      </h1>
-      </div>
+                            <div className="flex items-center justify-center bg-gray-900 text-white p-6 rounded-xl mt-20">
+                                <h1 className="text-4xl font-extrabold tracking-wide">
+                                    Biz<span className="text-blue-500">Grow</span>
+                                </h1>
+                            </div>
 
-      
+
                             <div>
                                 Thank u for your business
                             </div>
-<span>
-    Please visit again 😊
-</span>
+                            <span>
+                                Please visit again 😊
+                            </span>
                         </div>
                     </div>
                 </div>
+
+                         {/*Button */}
+                    <div className="flex flex-col sm:flex-row gap-3 mt-8">
+
+                        <button
+                            onClick={generatePDF}
+                            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold transition">
+                            Download PDF
+                        </button>
+
+                        <button
+                            onClick={printInvoice}
+                            className="flex-1 bg-slate-800 hover:bg-slate-900 text-white py-3 rounded-xl font-semibold transition">
+                            Print Invoice
+                        </button>
+
+                    </div>
             </div>
         </div>
     )
